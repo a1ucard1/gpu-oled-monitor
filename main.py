@@ -1,10 +1,12 @@
 """Entry point for the packaged executable.
 
 Without args: launches the configuration GUI.
+With --dashboard: start the Windows two-column OLED and TIDAL tray app.
 With --daemon: runs the OLED monitoring loop (used by 'Run at login' / 'Start monitor').
 """
 
 import datetime
+import subprocess
 import sys
 import traceback
 from pathlib import Path
@@ -41,6 +43,12 @@ def _install_crash_logging() -> None:
 
 
 def main() -> None:
+    if "--dashboard" in sys.argv:
+        dashboard = _project_dir() / "dashboard" / "ApexOLED.exe"
+        if not dashboard.is_file():
+            raise SystemExit("Build dashboard/build.ps1 before using --dashboard.")
+        subprocess.Popen([str(dashboard)], cwd=dashboard.parent)
+        return
     _install_crash_logging()
     if "--daemon" in sys.argv:
         from gpu_oled import main as daemon_main

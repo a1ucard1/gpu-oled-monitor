@@ -20,5 +20,13 @@ gpu_oled.pid
 .DS_Store
 Thumbs.db
 
+# Local Windows dashboard builds and settings
+dashboard/*.exe
+dashboard/*.dll
+dashboard/*.obj
+dashboard/seconds.txt
+dashboard/preview.png
+dashboard/testdata/
+
 # Claude Code session state
 .claude/

@@ -1,5 +1,32 @@
 # GPU OLED Monitor
 
+## Two-column dashboard for Windows
+
+This fork adds an optional 128 × 40 layout for the Apex Pro TKL. CPU and NVIDIA GPU temperatures appear above their respective usage percentages. A new TIDAL track temporarily replaces both columns with its title and artist. Double-click the tray icon to set the duration from 1 to 600 seconds.
+
+Run the dashboard by itself. Stop the original GPU monitor daemon and disable TIDAL's own GameSense output to prevent competing updates. The original Python GUI and daemon are still available separately.
+
+### Build and run
+
+1. Install the .NET Framework 4.8 targeting pack and Windows 10 or 11 SDK. Use 64-bit Windows with SteelSeries Engine or GG running and an NVIDIA driver that supplies NVML.
+2. In PowerShell, run `.\dashboard\build.ps1` from the repository root.
+3. Launch `python main.py --dashboard` or run `dashboard\ApexOLED.exe` directly. Keep the executable in a writable folder so it can save the track duration in `seconds.txt`.
+4. Run `dashboard\ApexOLED.exe preview` to render a local snapshot next to the executable. The dashboard reads CPU utilization from Windows and GPU index 0 from NVML. It detects TIDAL through Windows media sessions. The screen refreshes about once per second.
+
+### Optional Ryzen CPU temperature
+
+The display shows dashes when the reader is unavailable or its sample is older than eight seconds. AMD metrics logging, WinRing0 and HWiNFO are unnecessary.
+
+* Obtain the [AMD Ryzen Master Monitoring SDK](https://www.amd.com/en/developer/ryzen-master-monitoring-sdk.html) and compatible AMD driver separately. The SDK headers, drivers and binaries are excluded from this repository. Tested with SDK 3.1.1.5478 on a Ryzen 9 7950X.
+* In the dashboard folder, set `$env:AMD_HEADERS` to the directory containing `ICPUEx.h`, `IDeviceManager.h` and `IPlatform.h`. Run `.\build-ryzen.cmd` with Visual Studio x64 C++ build tools installed.
+* Put the built `Ryzen.exe` and the matching signed AMD x64 `Platform.dll` and `Device.dll` in `C:\Program Files\ApexOLED`. Only administrators should be able to modify this directory. The tray command **Start Ryzen reader (admin)** requests elevation for the reader alone.
+* For automatic startup, use Task Scheduler with an interactive trigger at your own sign-in and highest privileges for the protected reader. Run the dashboard at ordinary user privileges. To disable the reader, stop its task and remove its sign-in trigger. The reader runs until stopped or signed out, independently of the tray app.
+
+The helper samples every two seconds and publishes one temperature and timestamp in session-local shared memory. It accepts no commands and writes no sensor logs. The dashboard sends the rendered pixels or track text only to the loopback GameSense endpoint.
+
+## Original project
+
+
 Display live GPU stats on the SteelSeries Apex Pro Gen3 OLED — a tiny replacement for the on-keyboard stats app that SteelSeries pulled due to WinRing0 vulns. This utilizes existing stats, doesn't use WinRing0 and requires no other third party programs running. It also offers a convenient GUI for quick customisation.
 
 Single `.exe`. No HWiNFO. No INI editing. Pick your stats, click run.
